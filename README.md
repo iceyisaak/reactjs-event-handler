@@ -1,16 +1,85 @@
-# React + Vite
+# ReactJS Event Handlers
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+In React, an **event handler** is essentially a function that waits for a specific user interaction—like a click, a hover, or a keystroke—and executes a piece of logic in response.
 
-Currently, two official plugins are available:
+If you’re coming from standard HTML/JS, the logic is the same, but the syntax has a few "React-ified" rules.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## 1. The Core Differences
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+React wraps the browser’s native events into its own system called **SyntheticEvents**. This ensures that events work identically across all browsers (Chrome, Safari, Firefox, etc.).
 
-## Expanding the ESLint configuration
+| Feature | Plain HTML | React |
+| --- | --- | --- |
+| **Naming** | lowercase (`onclick`) | camelCase (`onClick`) |
+| **Value** | String (`"handleClick()"`) | Function reference (`{handleClick}`) |
+| **Default Behavior** | `return false` works | Must call `e.preventDefault()` |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+---
+
+## 2. Basic Syntax
+
+Instead of calling the function immediately, you pass the **name** of the function.
+
+```javascript
+function Button() {
+  function handleClick() {
+    alert('You clicked me!');
+  }
+
+  return (
+    <button onClick={handleClick}>
+      Click This
+    </button>
+  );
+}
+
+```
+
+> **Note:** Avoid `onClick={handleClick()}`. The parentheses would trigger the function the moment the component renders, rather than waiting for the click!
+
+---
+
+## 3. Common Patterns
+
+### Passing Arguments
+
+If you need to send data to your handler (like an ID), use an arrow function to wrap the call:
+
+```javascript
+<button onClick={() => deleteItem(item.id)}>
+  Delete Item
+</button>
+
+```
+
+### Accessing the Event Object
+
+React automatically passes the `event` object as the first argument. This is useful for getting input values or stopping form submissions.
+
+```javascript
+function Form() {
+  function handleSubmit(e) {
+    e.preventDefault(); // Stops the page from refreshing
+    console.log('Form submitted!');
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <button type="submit">Submit</button>
+    </form>
+  );
+}
+
+```
+
+---
+
+## 4. Best Practices
+
+* **Keep them lean:** If the logic is longer than 2-3 lines, define the handler as a separate function inside your component rather than writing it inline.
+* **Naming conventions:** Use the prefix `handle` for the function itself (e.g., `handleButtonClick`) and `on` for the prop name (e.g., `onButtonClick`).
+* **Memory Management:** React handles event delegation automatically (attaching listeners to the root), so you don't usually need to worry about removing listeners like you do in vanilla JS.
+
+---
